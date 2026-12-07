@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -301,6 +302,7 @@
           id="pin-input"
           type="password"
           inputmode="numeric"
+          placeholder="Masukkan PIN (1234)"
           class="w-full h-10 rounded-lg border border-slate-300 px-3 text-sm font-mono text-slate-900 focus:border-blue-600 focus:outline-none"
         />
         <p id="pin-error-msg" class="hidden text-xs text-rose-600 font-medium">PIN tidak valid.</p>
@@ -944,6 +946,10 @@
             modelType = 'fette';
           } else if (lowerName.indexOf('coat') !== -1 || lowerName.indexOf('sejong') !== -1) {
             modelType = 'coater';
+          } else if (lowerName.indexOf('double cone') !== -1 || lowerName.indexOf('doublecone') !== -1 || lowerName.indexOf('shakti') !== -1) {
+            modelType = 'double_cone_mixer';
+          } else if (lowerName.indexOf('hanningfield') !== -1 || lowerName.indexOf('ayak') !== -1 || lowerName.indexOf('sifter') !== -1) {
+            modelType = 'hanningfield';
           } else if (lowerName.indexOf('tumbl') !== -1 || lowerName.indexOf('blender') !== -1) {
             modelType = 'tumbling';
           } else if (lowerName.indexOf('multimix') !== -1 || lowerName.indexOf('multi mix') !== -1) {
@@ -4062,7 +4068,284 @@
         return group;
       }
 
+      function createHanningfieldMesh(qualMeta, isSelected, isHovered) {
+        const group = new THREE.Group();
+        const highlighted = isSelected || isHovered;
+        const bodyMat = highlighted ? machMatHighlight : stainlessBodyMat;
+        const panelMat = highlighted ? machMatHighlight : stainlessPanelMat;
+        const brightMat = highlighted ? machMatSelectedAccent : stainlessBrightMat;
+        const statusMat = isSelected ? machMatSelectedAccent : getLambertMat(qualMeta.accentHex, 1);
+
+        const statusBase = new THREE.Mesh(unitBoxGeo, statusMat);
+        statusBase.scale.set(2.38, 0.04, 1.04);
+        statusBase.position.set(0.04, 0.02, 0);
+        group.add(statusBase);
+
+        [[-0.78, -0.34], [0.84, -0.34], [-0.78, 0.34], [0.84, 0.34]].forEach(function (wp) {
+          const fork = new THREE.Mesh(unitBoxGeo, bodyMat);
+          fork.scale.set(0.08, 0.10, 0.07);
+          fork.position.set(wp[0], 0.12, wp[1]);
+          group.add(fork);
+
+          const wheel = new THREE.Mesh(cylGeo, darkScreenMat);
+          wheel.rotation.x = Math.PI / 2;
+          wheel.scale.set(0.11, 0.045, 0.11);
+          wheel.position.set(wp[0], 0.07, wp[1]);
+          group.add(wheel);
+        });
+
+        [-0.34, 0.34].forEach(function (rz) {
+          const longRail = new THREE.Mesh(unitBoxGeo, brightMat);
+          longRail.scale.set(1.74, 0.08, 0.08);
+          longRail.position.set(0.04, 0.21, rz);
+          group.add(longRail);
+        });
+        [-0.76, 0.38, 0.72].forEach(function (rx) {
+          const crossBar = new THREE.Mesh(unitBoxGeo, bodyMat);
+          crossBar.scale.set(0.08, 0.07, 0.68);
+          crossBar.position.set(rx, 0.21, 0);
+          group.add(crossBar);
+        });
+
+        const leftCabinet = new THREE.Mesh(unitBoxGeo, bodyMat);
+        leftCabinet.scale.set(0.56, 1.44, 0.64);
+        leftCabinet.position.set(-0.88, 0.96, 0);
+        group.add(leftCabinet);
+
+        [-0.34, 0.34].forEach(function (hz) {
+          const topPipe = new THREE.Mesh(cylGeo, brightMat);
+          topPipe.rotation.z = Math.PI / 2;
+          topPipe.scale.set(0.04, 0.76, 0.04);
+          topPipe.position.set(-0.98, 1.66, hz);
+          group.add(topPipe);
+
+          const botPipe = new THREE.Mesh(cylGeo, brightMat);
+          botPipe.rotation.z = Math.PI / 2;
+          botPipe.scale.set(0.04, 0.76, 0.04);
+          botPipe.position.set(-0.98, 0.96, hz);
+          group.add(botPipe);
+
+          const vertPipe = new THREE.Mesh(cylGeo, brightMat);
+          vertPipe.scale.set(0.04, 0.72, 0.04);
+          vertPipe.position.set(-1.34, 1.31, hz);
+          group.add(vertPipe);
+        });
+
+        const pneumaticBlock = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+        pneumaticBlock.scale.set(0.20, 0.14, 0.06);
+        pneumaticBlock.position.set(-0.88, 1.24, 0.34);
+        group.add(pneumaticBlock);
+
+        const eStop = new THREE.Mesh(cylGeo, redWheelMat);
+        eStop.scale.set(0.065, 0.04, 0.065);
+        eStop.position.set(-0.86, 1.70, 0.12);
+        group.add(eStop);
+
+        [-0.08, 0.08].forEach(function (cz) {
+          const cableLeft = new THREE.Mesh(cylGeo, darkScreenMat);
+          cableLeft.rotation.z = 0.24;
+          cableLeft.scale.set(0.032, 0.62, 0.032);
+          cableLeft.position.set(-0.56, 1.06, cz);
+          group.add(cableLeft);
+
+          const cableBottom = new THREE.Mesh(cylGeo, darkScreenMat);
+          cableBottom.rotation.z = Math.PI / 2;
+          cableBottom.scale.set(0.032, 0.30, 0.032);
+          cableBottom.position.set(-0.36, 0.78, cz);
+          group.add(cableBottom);
+
+          const cableRight = new THREE.Mesh(cylGeo, darkScreenMat);
+          cableRight.rotation.z = -0.36;
+          cableRight.scale.set(0.032, 0.34, 0.032);
+          cableRight.position.set(-0.18, 0.92, cz);
+          group.add(cableRight);
+        });
+
+        const driveBox = new THREE.Mesh(unitBoxGeo, brightMat);
+        driveBox.scale.set(0.68, 0.44, 0.44);
+        driveBox.position.set(-0.08, 1.22, 0);
+        group.add(driveBox);
+
+        const driveSlantTop = new THREE.Mesh(unitBoxGeo, brightMat);
+        driveSlantTop.rotation.z = 0.16;
+        driveSlantTop.scale.set(0.68, 0.12, 0.44);
+        driveSlantTop.position.set(-0.08, 1.46, 0);
+        group.add(driveSlantTop);
+
+        const brandTag = new THREE.Mesh(unitBoxGeo, darkScreenMat);
+        brandTag.scale.set(0.34, 0.045, 0.02);
+        brandTag.position.set(-0.08, 1.22, 0.225);
+        group.add(brandTag);
+
+        const centerCol = new THREE.Mesh(unitBoxGeo, bodyMat);
+        centerCol.scale.set(0.20, 1.38, 0.22);
+        centerCol.position.set(0.46, 0.94, 0);
+        group.add(centerCol);
+
+        const driveShaft = new THREE.Mesh(cylGeo, brightMat);
+        driveShaft.rotation.z = Math.PI / 2;
+        driveShaft.scale.set(0.14, 0.56, 0.14);
+        driveShaft.position.set(0.54, 1.24, 0);
+        group.add(driveShaft);
+
+        const sieveCyl = new THREE.Mesh(cylGeo, bodyMat);
+        sieveCyl.scale.set(0.40, 0.50, 0.40);
+        sieveCyl.position.set(0.96, 1.24, 0);
+        group.add(sieveCyl);
+
+        const sieveClampRing = new THREE.Mesh(cylGeo, panelMat);
+        sieveClampRing.scale.set(0.46, 0.045, 0.46);
+        sieveClampRing.position.set(0.96, 1.48, 0);
+        group.add(sieveClampRing);
+
+        const hopperNeck = new THREE.Mesh(cylGeo, brightMat);
+        hopperNeck.scale.set(0.28, 0.18, 0.28);
+        hopperNeck.position.set(0.96, 1.59, 0);
+        group.add(hopperNeck);
+
+        const hopperCone = new THREE.Mesh(coneBowlGeo, brightMat);
+        hopperCone.scale.set(0.46, 0.22, 0.46);
+        hopperCone.position.set(0.96, 1.79, 0);
+        group.add(hopperCone);
+
+        if (isSelected) group.scale.set(1.08, 1.08, 1.08);
+        return group;
+      }
+
+      function createDoubleConeMixerMesh(qualMeta, isSelected, isHovered) {
+        const group = new THREE.Group();
+        const highlighted = isSelected || isHovered;
+        const bodyMat = highlighted ? machMatHighlight : stainlessBodyMat;
+        const brightMat = highlighted ? machMatSelectedAccent : stainlessBrightMat;
+        const statusMat = isSelected ? machMatSelectedAccent : getLambertMat(qualMeta.accentHex, 1);
+
+        const statusBase = new THREE.Mesh(unitBoxGeo, statusMat);
+        statusBase.scale.set(1.88, 0.04, 1.18);
+        statusBase.position.set(0, 0.02, 0.04);
+        group.add(statusBase);
+
+        [[-0.68, -0.24], [-0.36, 0.34], [0.76, -0.34], [0.76, 0.34]].forEach(function (fp) {
+          const foot = new THREE.Mesh(cylGeo, darkScreenMat);
+          foot.scale.set(0.08, 0.08, 0.08);
+          foot.position.set(fp[0], 0.06, fp[1]);
+          group.add(foot);
+        });
+
+        const mainBasePlate = new THREE.Mesh(unitBoxGeo, bodyMat);
+        mainBasePlate.scale.set(1.16, 0.08, 0.78);
+        mainBasePlate.position.set(0.22, 0.12, 0.02);
+        group.add(mainBasePlate);
+
+        const leftOutrigger = new THREE.Mesh(unitBoxGeo, brightMat);
+        leftOutrigger.scale.set(0.56, 0.07, 0.24);
+        leftOutrigger.position.set(-0.52, 0.12, -0.22);
+        group.add(leftOutrigger);
+
+        const mainConsole = new THREE.Mesh(unitBoxGeo, bodyMat);
+        mainConsole.scale.set(1.06, 1.38, 0.74);
+        mainConsole.position.set(0.26, 0.84, -0.02);
+        group.add(mainConsole);
+
+        const frontSlantFace = new THREE.Mesh(unitBoxGeo, brightMat);
+        frontSlantFace.rotation.x = -0.10;
+        frontSlantFace.scale.set(1.04, 1.36, 0.08);
+        frontSlantFace.position.set(0.26, 0.84, 0.34);
+        group.add(frontSlantFace);
+
+        const brandStripe = new THREE.Mesh(unitBoxGeo, romacoBlueMat);
+        brandStripe.rotation.x = -0.10;
+        brandStripe.scale.set(0.28, 0.05, 0.02);
+        brandStripe.position.set(0.26, 1.40, 0.425);
+        group.add(brandStripe);
+
+        const hmiBezel = new THREE.Mesh(unitBoxGeo, stainlessBodyMat);
+        hmiBezel.rotation.x = -0.10;
+        hmiBezel.scale.set(0.52, 0.36, 0.03);
+        hmiBezel.position.set(0.26, 1.12, 0.40);
+        group.add(hmiBezel);
+
+        const hmiScreen = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+        hmiScreen.rotation.x = -0.10;
+        hmiScreen.scale.set(0.38, 0.24, 0.035);
+        hmiScreen.position.set(0.26, 1.13, 0.405);
+        group.add(hmiScreen);
+
+        const eStopCollar = new THREE.Mesh(cylGeo, yellowHazardMat);
+        eStopCollar.rotation.x = Math.PI / 2 - 0.10;
+        eStopCollar.scale.set(0.14, 0.03, 0.14);
+        eStopCollar.position.set(0.16, 0.80, 0.37);
+        group.add(eStopCollar);
+
+        const eStopBtn = new THREE.Mesh(cylGeo, redWheelMat);
+        eStopBtn.rotation.x = Math.PI / 2 - 0.10;
+        eStopBtn.scale.set(0.09, 0.05, 0.09);
+        eStopBtn.position.set(0.16, 0.80, 0.39);
+        group.add(eStopBtn);
+
+        const buzzerBtn = new THREE.Mesh(cylGeo, redWheelMat);
+        buzzerBtn.rotation.x = Math.PI / 2 - 0.10;
+        buzzerBtn.scale.set(0.075, 0.04, 0.075);
+        buzzerBtn.position.set(0.42, 0.80, 0.38);
+        group.add(buzzerBtn);
+
+        const sideHub = new THREE.Mesh(cylGeo, brightMat);
+        sideHub.rotation.z = Math.PI / 2;
+        sideHub.scale.set(0.42, 0.16, 0.42);
+        sideHub.position.set(-0.32, 1.18, 0.06);
+        group.add(sideHub);
+
+        const trunnionArm = new THREE.Mesh(cylGeo, bodyMat);
+        trunnionArm.rotation.z = Math.PI / 2;
+        trunnionArm.scale.set(0.18, 0.28, 0.18);
+        trunnionArm.position.set(-0.46, 1.18, 0.06);
+        group.add(trunnionArm);
+
+        const coneCenterX = -0.68;
+        const coneCenterY = 1.06;
+        const coneCenterZ = 0.12;
+
+        const midDrum = new THREE.Mesh(cylGeo, brightMat);
+        midDrum.scale.set(0.56, 0.24, 0.56);
+        midDrum.position.set(coneCenterX, coneCenterY, coneCenterZ);
+        group.add(midDrum);
+
+        const upperCone = new THREE.Mesh(coneBowlGeo, brightMat);
+        upperCone.scale.set(0.56, 0.24, 0.56);
+        upperCone.position.set(coneCenterX, coneCenterY + 0.24, coneCenterZ);
+        group.add(upperCone);
+
+        const topLid = new THREE.Mesh(cylGeo, bodyMat);
+        topLid.scale.set(0.34, 0.05, 0.34);
+        topLid.position.set(coneCenterX, coneCenterY + 0.38, coneCenterZ);
+        group.add(topLid);
+
+        const lowerCone = new THREE.Mesh(coneBowlGeo, bodyMat);
+        lowerCone.rotation.x = Math.PI;
+        lowerCone.scale.set(0.56, 0.24, 0.56);
+        lowerCone.position.set(coneCenterX, coneCenterY - 0.24, coneCenterZ);
+        group.add(lowerCone);
+
+        const bottomValve = new THREE.Mesh(cylGeo, brightMat);
+        bottomValve.scale.set(0.26, 0.08, 0.26);
+        bottomValve.position.set(coneCenterX, coneCenterY - 0.39, coneCenterZ);
+        group.add(bottomValve);
+
+        const guardRod = new THREE.Mesh(cylGeo, brightMat);
+        guardRod.scale.set(0.028, 0.62, 0.028);
+        guardRod.position.set(-0.94, 1.56, 0.12);
+        group.add(guardRod);
+
+        if (isSelected) group.scale.set(1.10, 1.10, 1.10);
+        return group;
+      }
+
       function createCompactMachineMesh(modelType, qualMeta, isSelected, isHovered) {
+        if (modelType === 'hanningfield' || modelType === 'ayak') {
+          return createHanningfieldMesh(qualMeta, isSelected, isHovered);
+        }
+        if (modelType === 'double_cone_mixer' || modelType === 'double_cone') {
+          return createDoubleConeMixerMesh(qualMeta, isSelected, isHovered);
+        }
         if (modelType === 'hsb') {
           return createHSBMesh(qualMeta, isSelected, isHovered);
         }
@@ -5293,7 +5576,9 @@
                   '<option value="power_mill">Power Mill / Call Mill Yenchen</option>' +
                   '<option value="drum_mixer">Drum Mixer (Sangkar Lingkaran + Drum Miring)</option>' +
                   '<option value="multimix">Multimix Mixer (Tiang Beroda + Motor Biru)</option>' +
+                  '<option value="double_cone_mixer">Double Cone Mixer (Shakti + HMI)</option>' +
                   '<option value="tumbling">Tumbling / Double-Cone Blender</option>' +
+                  '<option value="hanningfield">Mesin Ayak Hanningfield (Roda + Kabinet + Hopper)</option>' +
                   '<option value="fbd_glatt">FBD Glatt (Menara Kanopi)</option>' +
                   '<option value="fbd_yenchen">FBD Yenchen (Menara + Panel)</option>' +
                   '<option value="fbd">FBD 60 (Menara 2 Pilar)</option>' +
@@ -5361,7 +5646,9 @@
                     '<option value="power_mill"' + (targetMach.modelType === 'power_mill' || targetMach.modelType === 'mill' ? ' selected' : '') + '>Power Mill / Call Mill Yenchen</option>' +
                     '<option value="drum_mixer"' + (targetMach.modelType === 'drum_mixer' ? ' selected' : '') + '>Drum Mixer (Sangkar Lingkaran + Drum Miring)</option>' +
                     '<option value="multimix"' + (targetMach.modelType === 'multimix' ? ' selected' : '') + '>Multimix Mixer (Tiang Beroda + Motor Biru)</option>' +
+                    '<option value="double_cone_mixer"' + (targetMach.modelType === 'double_cone_mixer' ? ' selected' : '') + '>Double Cone Mixer (Shakti + HMI)</option>' +
                     '<option value="tumbling"' + (targetMach.modelType === 'tumbling' ? ' selected' : '') + '>Tumbling / Double-Cone Blender</option>' +
+                    '<option value="hanningfield"' + (targetMach.modelType === 'hanningfield' ? ' selected' : '') + '>Mesin Ayak Hanningfield (Roda + Kabinet + Hopper)</option>' +
                     '<option value="fbd_glatt"' + (targetMach.modelType === 'fbd_glatt' ? ' selected' : '') + '>FBD Glatt (Menara Kanopi)</option>' +
                     '<option value="fbd_yenchen"' + (targetMach.modelType === 'fbd_yenchen' ? ' selected' : '') + '>FBD Yenchen (Menara + Panel)</option>' +
                     '<option value="fbd"' + (targetMach.modelType === 'fbd' ? ' selected' : '') + '>FBD 60 (Menara 2 Pilar)</option>' +
@@ -6023,3 +6310,4 @@
   </script>
 </body>
 </html>
+```
