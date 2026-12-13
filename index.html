@@ -136,16 +136,16 @@
         <span id="sync-label" class="hidden sm:inline">Live Sync</span>
       </button>
 
+    <!-- Right Actions: Sync Status + Admin -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-sync-now" type="button" title="Sinkronisasi ulang dengan Google Sheets" class="h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 px-2.5 text-xs font-medium text-slate-700 transition flex items-center gap-1.5">
+        <span id="sync-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+        <span id="sync-label" class="hidden sm:inline">Live Sync</span>
+      </button>
+
       <button id="btn-admin-mode" type="button" class="h-9 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 sm:px-3 text-xs font-semibold text-amber-800 transition flex items-center gap-1.5">
         <span id="admin-status-dot" class="h-2 w-2 rounded-full bg-amber-500"></span>
         <span id="admin-btn-label">Admin</span>
-      </button>
-
-      <button id="btn-export-csv" type="button" class="h-9 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 px-2.5 sm:px-3 text-xs font-semibold text-white shadow-xs transition flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
-        </svg>
-        <span class="hidden sm:inline">CSV</span>
       </button>
     </div>
   </header>
@@ -938,7 +938,17 @@
           } else if (lowerName.indexOf('hsb') !== -1) {
             modelType = 'hsb';
           } else if (lowerName.indexOf('kunglong') !== -1 || lowerName.indexOf('stripack') !== -1) {
-            modelType = 'kunglong';
+            if (lowerName.indexOf('lama') !== -1 || lowerName.indexOf('old') !== -1 || lowerName.indexOf('kunglong 2') !== -1 || lowerName.indexOf('kunglong 1') !== -1) {
+              modelType = 'kunglong_old';
+            } else {
+              modelType = 'kunglong';
+            }
+          } else if (lowerName.indexOf('bottling') !== -1 || lowerName.indexOf('counter') !== -1) {
+            modelType = 'bottling_cvc';
+          } else if (lowerName.indexOf('cramp') !== -1 || lowerName.indexOf('crimp') !== -1 || lowerName.indexOf('capping') !== -1 || lowerName.indexOf('cvc') !== -1) {
+            modelType = 'crimping_cvc';
+          } else if (lowerName.indexOf('zanchetta') !== -1) {
+            modelType = 'zanchetta';
           } else if (lowerName.indexOf('jcmco') !== -1 || lowerName.indexOf('stasion') !== -1 || lowerName.indexOf('station') !== -1) {
             modelType = (lowerName.indexOf('2') !== -1 && lowerName.indexOf('1') === -1) || lowerName.indexOf('2 st') !== -1 ? 'jcmco_2' : 'jcmco_1';
           } else if (lowerName.indexOf('fette') !== -1 || lowerName.indexOf('tablet') !== -1) {
@@ -4338,7 +4348,561 @@
         return group;
       }
 
+      function createZanchettaMesh(qualMeta, isSelected, isHovered) {
+        const group = new THREE.Group();
+        const highlighted = isSelected || isHovered;
+        const bodyMat = highlighted ? machMatHighlight : stainlessBodyMat;
+        const panelMat = highlighted ? machMatHighlight : stainlessPanelMat;
+        const brightMat = highlighted ? machMatSelectedAccent : stainlessBrightMat;
+        const statusMat = isSelected ? machMatSelectedAccent : getLambertMat(qualMeta.accentHex, 1);
+
+        // Alas status kualifikasi
+        const statusBase = new THREE.Mesh(unitBoxGeo, statusMat);
+        statusBase.scale.set(1.94, 0.04, 1.46);
+        statusBase.position.set(0.08, 0.02, 0);
+        group.add(statusBase);
+
+        // Kabinet dasar stainless steel kotak besar
+        const baseCabinet = new THREE.Mesh(unitBoxGeo, bodyMat);
+        baseCabinet.scale.set(1.24, 0.88, 1.12);
+        baseCabinet.position.set(-0.08, 0.48, -0.02);
+        group.add(baseCabinet);
+
+        // Tiang penyangga belakang (kolom elevasi tutup)
+        const rearColumn = new THREE.Mesh(unitBoxGeo, panelMat);
+        rearColumn.scale.set(0.46, 1.56, 0.56);
+        rearColumn.position.set(0.48, 0.82, -0.18);
+        group.add(rearColumn);
+
+        // Lengan angkat melengkung & silinder penyeimbang belakang atas
+        const liftArm = new THREE.Mesh(unitBoxGeo, brightMat);
+        liftArm.rotation.z = -0.38;
+        liftArm.scale.set(0.56, 0.12, 0.22);
+        liftArm.position.set(0.56, 1.66, -0.14);
+        group.add(liftArm);
+
+        const rearCounterCyl = new THREE.Mesh(cylGeo, brightMat);
+        rearCounterCyl.rotation.z = Math.PI / 2;
+        rearCounterCyl.scale.set(0.24, 0.42, 0.24);
+        rearCounterCyl.position.set(0.76, 1.56, -0.14);
+        group.add(rearCounterCyl);
+
+        // Bowl silinder vertikal besar Zanchetta
+        const mainVessel = new THREE.Mesh(cylGeo, brightMat);
+        mainVessel.scale.set(1.06, 0.78, 1.06);
+        mainVessel.position.set(-0.16, 1.24, 0.04);
+        group.add(mainVessel);
+
+        // Flens bibir atas bowl
+        const vesselFlange = new THREE.Mesh(cylGeo, panelMat);
+        vesselFlange.scale.set(1.12, 0.045, 1.12);
+        vesselFlange.position.set(-0.16, 1.64, 0.04);
+        group.add(vesselFlange);
+
+        // Tutup kubah cembung di atas bowl
+        const domeLid = new THREE.Mesh(coneBowlGeo, brightMat);
+        domeLid.scale.set(1.06, 0.16, 1.06);
+        domeLid.position.set(-0.16, 1.74, 0.04);
+        group.add(domeLid);
+
+        // Cerobong miring pengisian di kiri atas + tuas pengunci
+        const angledChute = new THREE.Mesh(cylGeo, brightMat);
+        angledChute.rotation.z = 0.52;
+        angledChute.scale.set(0.22, 0.34, 0.22);
+        angledChute.position.set(-0.56, 1.84, 0.06);
+        group.add(angledChute);
+
+        const chuteCap = new THREE.Mesh(cylGeo, panelMat);
+        chuteCap.rotation.z = 0.52;
+        chuteCap.scale.set(0.26, 0.04, 0.26);
+        chuteCap.position.set(-0.64, 1.98, 0.06);
+        group.add(chuteCap);
+
+        // Menara filter/vent tengah
+        const midVentTower = new THREE.Mesh(cylGeo, brightMat);
+        midVentTower.scale.set(0.18, 0.44, 0.18);
+        midVentTower.position.set(-0.26, 2.02, 0.02);
+        group.add(midVentTower);
+
+        // Kolom penggerak & motor vertikal berusuk tinggi di puncak
+        const drivePedestal = new THREE.Mesh(cylGeo, panelMat);
+        drivePedestal.scale.set(0.22, 0.38, 0.22);
+        drivePedestal.position.set(-0.02, 2.00, 0.06);
+        group.add(drivePedestal);
+
+        const motorHousing = new THREE.Mesh(cylGeo, bodyMat);
+        motorHousing.scale.set(0.28, 0.46, 0.28);
+        motorHousing.position.set(-0.02, 2.44, 0.06);
+        group.add(motorHousing);
+
+        const motorTopDome = new THREE.Mesh(cylGeo, brightMat);
+        motorTopDome.scale.set(0.26, 0.10, 0.26);
+        motorTopDome.position.set(-0.02, 2.71, 0.06);
+        group.add(motorTopDome);
+
+        // Pipa discharge horizontal panjang berflens di sisi kanan bawah bowl
+        const dischargeFlange = new THREE.Mesh(cylGeo, panelMat);
+        dischargeFlange.rotation.z = Math.PI / 2;
+        dischargeFlange.scale.set(0.32, 0.08, 0.32);
+        dischargeFlange.position.set(0.38, 0.94, 0.14);
+        group.add(dischargeFlange);
+
+        const dischargeBarrel = new THREE.Mesh(cylGeo, brightMat);
+        dischargeBarrel.rotation.z = Math.PI / 2;
+        dischargeBarrel.scale.set(0.24, 0.68, 0.24);
+        dischargeBarrel.position.set(0.72, 0.94, 0.14);
+        group.add(dischargeBarrel);
+
+        // Regulator pneumatik & stiker peringatan kuning di kabinet bawah
+        const airRegulator = new THREE.Mesh(unitBoxGeo, panelMat);
+        airRegulator.scale.set(0.12, 0.16, 0.10);
+        airRegulator.position.set(-0.46, 0.64, 0.56);
+        group.add(airRegulator);
+
+        const hazardLabel = new THREE.Mesh(unitBoxGeo, yellowHazardMat);
+        hazardLabel.scale.set(0.10, 0.14, 0.02);
+        hazardLabel.position.set(-0.22, 0.66, 0.55);
+        group.add(hazardLabel);
+
+        if (isSelected) group.scale.set(1.08, 1.08, 1.08);
+        return group;
+      }
+
+      function createKunglongOldMesh(qualMeta, isSelected, isHovered) {
+        const group = new THREE.Group();
+        const highlighted = isSelected || isHovered;
+        const bodyMat = highlighted ? machMatHighlight : stainlessBodyMat;
+        const panelMat = highlighted ? machMatHighlight : stainlessPanelMat;
+        const brightMat = highlighted ? machMatSelectedAccent : stainlessBrightMat;
+        const ctrlBlueMat = highlighted ? machMatSelectedAccent : romacoBlueMat;
+        const statusMat = isSelected ? machMatSelectedAccent : getLambertMat(qualMeta.accentHex, 1);
+
+        // Alas status kualifikasi
+        const statusBase = new THREE.Mesh(unitBoxGeo, statusMat);
+        statusBase.scale.set(1.78, 0.04, 1.48);
+        statusBase.position.set(-0.04, 0.02, 0.08);
+        group.add(statusBase);
+
+        // Roda kastor bawah
+        [[-0.56, -0.34], [0.56, -0.34], [-0.56, 0.34], [0.56, 0.34]].forEach(function (wp) {
+          const wheel = new THREE.Mesh(cylGeo, darkScreenMat);
+          wheel.rotation.x = Math.PI / 2;
+          wheel.scale.set(0.10, 0.05, 0.10);
+          wheel.position.set(wp[0], 0.07, wp[1]);
+          group.add(wheel);
+        });
+
+        // Kabinet utama bawah stainless steel
+        const mainBody = new THREE.Mesh(unitBoxGeo, bodyMat);
+        mainBody.scale.set(1.28, 1.12, 0.88);
+        mainBody.position.set(0.04, 0.68, -0.04);
+        group.add(mainBody);
+
+        // Dek miring coklat-tembaga penyangga piringan feeder
+        const slopedDeck = new THREE.Mesh(unitBoxGeo, pharmaOrangeMat);
+        slopedDeck.rotation.x = 0.28;
+        slopedDeck.scale.set(1.26, 0.08, 0.92);
+        slopedDeck.position.set(0.04, 1.38, -0.02);
+        group.add(slopedDeck);
+
+        // Piringan feeder bulat besar miring + knop bintang tengah
+        const feederDisk = new THREE.Mesh(cylGeo, brightMat);
+        feederDisk.rotation.x = 0.28;
+        feederDisk.scale.set(0.84, 0.14, 0.84);
+        feederDisk.position.set(0.04, 1.46, 0.02);
+        group.add(feederDisk);
+
+        const feederKnob = new THREE.Mesh(cylGeo, panelMat);
+        feederKnob.rotation.x = 0.28;
+        feederKnob.scale.set(0.24, 0.18, 0.24);
+        feederKnob.position.set(0.04, 1.50, 0.02);
+        group.add(feederKnob);
+
+        // Sungkup kaca transparan pelindung feeder atas
+        const topGlassHood = new THREE.Mesh(unitBoxGeo, clearGlassMat);
+        topGlassHood.scale.set(1.26, 0.62, 0.90);
+        topGlassHood.position.set(0.04, 1.62, -0.02);
+        group.add(topGlassHood);
+
+        // Dua unit roda tangan (handwheel) pengatur pres siling beraksen oranye
+        [-0.22, 0.42].forEach(function (hx) {
+          const orangeBlock = new THREE.Mesh(unitBoxGeo, pharmaOrangeMat);
+          orangeBlock.scale.set(0.14, 0.14, 0.14);
+          orangeBlock.position.set(hx, 1.04, 0.44);
+          group.add(orangeBlock);
+
+          const handWheel = new THREE.Mesh(cylGeo, brightMat);
+          handWheel.rotation.x = Math.PI / 2;
+          handWheel.scale.set(0.20, 0.04, 0.20);
+          handWheel.position.set(hx, 0.92, 0.52);
+          group.add(handWheel);
+        });
+
+        // Display suhu digital tengah di antara dua handwheel
+        const tempDisplayBox = new THREE.Mesh(unitBoxGeo, darkScreenMat);
+        tempDisplayBox.scale.set(0.32, 0.16, 0.04);
+        tempDisplayBox.position.set(0.10, 0.98, 0.41);
+        group.add(tempDisplayBox);
+
+        // Kotak panel kontrol biru khas Kung Long dengan dua meteran analog
+        const blueCtrlPanel = new THREE.Mesh(unitBoxGeo, ctrlBlueMat);
+        blueCtrlPanel.scale.set(0.68, 0.34, 0.18);
+        blueCtrlPanel.position.set(0.22, 0.56, 0.46);
+        group.add(blueCtrlPanel);
+
+        [0.34, 0.48].forEach(function (mx) {
+          const analogMeter = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+          analogMeter.scale.set(0.11, 0.11, 0.03);
+          analogMeter.position.set(mx, 0.62, 0.555);
+          group.add(analogMeter);
+        });
+
+        const startBtn = new THREE.Mesh(cylGeo, conveyorGreenMat);
+        startBtn.rotation.x = Math.PI / 2;
+        startBtn.scale.set(0.04, 0.025, 0.04);
+        startBtn.position.set(-0.04, 0.64, 0.555);
+        group.add(startBtn);
+
+        const stopBtn = new THREE.Mesh(cylGeo, redWheelMat);
+        stopBtn.rotation.x = Math.PI / 2;
+        stopBtn.scale.set(0.04, 0.025, 0.04);
+        stopBtn.position.set(-0.04, 0.52, 0.555);
+        group.add(stopBtn);
+
+        // Gulungan foil kembar & konveyor keluar hijau di kiri bawah
+        [-0.44, -0.32].forEach(function (rx) {
+          const foilSpool = new THREE.Mesh(cylGeo, brightMat);
+          foilSpool.rotation.z = Math.PI / 2;
+          foilSpool.scale.set(0.30, 0.03, 0.30);
+          foilSpool.position.set(rx, 0.38, 0.54);
+          group.add(foilSpool);
+        });
+
+        const exitConveyor = new THREE.Mesh(unitBoxGeo, conveyorGreenMat);
+        exitConveyor.scale.set(0.32, 0.07, 0.56);
+        exitConveyor.position.set(-0.38, 0.18, 0.52);
+        group.add(exitConveyor);
+
+        if (isSelected) group.scale.set(1.08, 1.08, 1.08);
+        return group;
+      }
+
+      function createBottlingCVCMesh(qualMeta, isSelected, isHovered) {
+        const group = new THREE.Group();
+        const highlighted = isSelected || isHovered;
+        const bodyMat = highlighted ? machMatHighlight : stainlessBodyMat;
+        const panelMat = highlighted ? machMatHighlight : stainlessPanelMat;
+        const brightMat = highlighted ? machMatSelectedAccent : stainlessBrightMat;
+        const statusMat = isSelected ? machMatSelectedAccent : getLambertMat(qualMeta.accentHex, 1);
+
+        // Alas status kualifikasi
+        const statusBase = new THREE.Mesh(unitBoxGeo, statusMat);
+        statusBase.scale.set(2.12, 0.04, 1.44);
+        statusBase.position.set(0, 0.02, 0.06);
+        group.add(statusBase);
+
+        // 4 Kaki penyangga meja stainless
+        [[-0.84, -0.44], [0.84, -0.44], [-0.84, 0.44], [0.84, 0.44]].forEach(function (fp) {
+          const leg = new THREE.Mesh(unitBoxGeo, bodyMat);
+          leg.scale.set(0.08, 0.34, 0.08);
+          leg.position.set(fp[0], 0.21, fp[1]);
+          group.add(leg);
+
+          const foot = new THREE.Mesh(cylGeo, darkScreenMat);
+          foot.scale.set(0.11, 0.05, 0.11);
+          foot.position.set(fp[0], 0.06, fp[1]);
+          group.add(foot);
+        });
+
+        // Meja dasar mesin Bottling CVC
+        const tableDeck = new THREE.Mesh(unitBoxGeo, bodyMat);
+        tableDeck.scale.set(1.86, 0.46, 0.96);
+        tableDeck.position.set(0, 0.61, -0.02);
+        group.add(tableDeck);
+
+        // Panel kontrol depan kiri (2 knop putar + tombol hijau & merah)
+        const ctrlPanelFace = new THREE.Mesh(unitBoxGeo, brightMat);
+        ctrlPanelFace.scale.set(0.74, 0.24, 0.03);
+        ctrlPanelFace.position.set(-0.46, 0.62, 0.47);
+        group.add(ctrlPanelFace);
+
+        [-0.70, -0.52].forEach(function (kx) {
+          const knob = new THREE.Mesh(cylGeo, darkScreenMat);
+          knob.rotation.x = Math.PI / 2;
+          knob.scale.set(0.075, 0.04, 0.075);
+          knob.position.set(kx, 0.62, 0.495);
+          group.add(knob);
+        });
+
+        const btnGreen = new THREE.Mesh(unitBoxGeo, conveyorGreenMat);
+        btnGreen.scale.set(0.065, 0.085, 0.03);
+        btnGreen.position.set(-0.34, 0.62, 0.49);
+        group.add(btnGreen);
+
+        const btnRed = new THREE.Mesh(unitBoxGeo, redWheelMat);
+        btnRed.scale.set(0.065, 0.085, 0.03);
+        btnRed.position.set(-0.22, 0.62, 0.49);
+        group.add(btnRed);
+
+        const yellowWarning = new THREE.Mesh(unitBoxGeo, yellowHazardMat);
+        yellowWarning.scale.set(0.18, 0.06, 0.02);
+        yellowWarning.position.set(-0.48, 0.46, 0.47);
+        group.add(yellowWarning);
+
+        // Hopper piramida terbalik di sisi kiri atas
+        const hopperBox = new THREE.Mesh(unitBoxGeo, brightMat);
+        hopperBox.scale.set(0.56, 0.34, 0.48);
+        hopperBox.position.set(-0.62, 1.38, 0.06);
+        group.add(hopperBox);
+
+        const hopperChute = new THREE.Mesh(coneBowlGeo, bodyMat);
+        hopperChute.rotation.x = Math.PI;
+        hopperChute.scale.set(0.54, 0.32, 0.46);
+        hopperChute.position.set(-0.62, 1.05, 0.06);
+        group.add(hopperChute);
+
+        // Piringan putar (turntable / rotary disc) besar di kanan
+        const rotaryDisk = new THREE.Mesh(cylGeo, brightMat);
+        rotaryDisk.scale.set(0.84, 0.14, 0.84);
+        rotaryDisk.position.set(0.36, 0.92, 0.04);
+        group.add(rotaryDisk);
+
+        const rotaryCenter = new THREE.Mesh(cylGeo, panelMat);
+        rotaryCenter.scale.set(0.28, 0.18, 0.28);
+        rotaryCenter.position.set(0.36, 0.96, 0.04);
+        group.add(rotaryCenter);
+
+        // Kotak digital counter berdiri di belakang
+        const counterStand = new THREE.Mesh(unitBoxGeo, bodyMat);
+        counterStand.scale.set(0.14, 0.44, 0.10);
+        counterStand.position.set(0.06, 1.06, -0.34);
+        group.add(counterStand);
+
+        const counterBox = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+        counterBox.scale.set(0.34, 0.24, 0.16);
+        counterBox.position.set(0.06, 1.34, -0.30);
+        group.add(counterBox);
+
+        const counterLed = new THREE.Mesh(unitBoxGeo, darkScreenMat);
+        counterLed.scale.set(0.24, 0.06, 0.03);
+        counterLed.position.set(0.06, 1.38, -0.215);
+        group.add(counterLed);
+
+        // Rak nozzle pengisian botol kembar (dual-nozzle filling) menjorok ke depan
+        const frontTray = new THREE.Mesh(unitBoxGeo, brightMat);
+        frontTray.scale.set(0.76, 0.06, 0.36);
+        frontTray.position.set(0.42, 0.42, 0.62);
+        group.add(frontTray);
+
+        [0.08, 0.76].forEach(function (rx) {
+          const guideRod = new THREE.Mesh(cylGeo, brightMat);
+          guideRod.scale.set(0.032, 0.68, 0.032);
+          guideRod.position.set(rx, 0.76, 0.74);
+          group.add(guideRod);
+        });
+
+        const sensorHead = new THREE.Mesh(unitBoxGeo, darkScreenMat);
+        sensorHead.scale.set(0.46, 0.24, 0.24);
+        sensorHead.position.set(0.42, 0.92, 0.56);
+        group.add(sensorHead);
+
+        [0.28, 0.56].forEach(function (nx) {
+          const funnel = new THREE.Mesh(coneBowlGeo, brightMat);
+          funnel.rotation.x = Math.PI;
+          funnel.scale.set(0.16, 0.18, 0.16);
+          funnel.position.set(nx, 0.62, 0.62);
+          group.add(funnel);
+
+          const starGuide = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+          starGuide.scale.set(0.18, 0.04, 0.18);
+          starGuide.position.set(nx, 0.48, 0.62);
+          group.add(starGuide);
+        });
+
+        // Sungkup pelindung akrilik transparan tinggi
+        const acrylicHood = new THREE.Mesh(unitBoxGeo, clearGlassMat);
+        acrylicHood.scale.set(1.82, 0.96, 0.92);
+        acrylicHood.position.set(0, 1.32, -0.02);
+        group.add(acrylicHood);
+
+        if (isSelected) group.scale.set(1.08, 1.08, 1.08);
+        return group;
+      }
+
+      function createCrimpingCVCMesh(qualMeta, isSelected, isHovered) {
+        const group = new THREE.Group();
+        const highlighted = isSelected || isHovered;
+        const bodyMat = highlighted ? machMatHighlight : stainlessBodyMat;
+        const panelMat = highlighted ? machMatHighlight : stainlessPanelMat;
+        const brightMat = highlighted ? machMatSelectedAccent : stainlessBrightMat;
+        const accentBlue = highlighted ? machMatSelectedAccent : romacoBlueMat;
+        const statusMat = isSelected ? machMatSelectedAccent : getLambertMat(qualMeta.accentHex, 1);
+
+        // Alas status kualifikasi
+        const statusBase = new THREE.Mesh(unitBoxGeo, statusMat);
+        statusBase.scale.set(2.38, 0.04, 1.18);
+        statusBase.position.set(0.06, 0.02, 0);
+        group.add(statusBase);
+
+        // Kabinet dasar memanjang dengan konveyor botol
+        const baseCabinet = new THREE.Mesh(unitBoxGeo, bodyMat);
+        baseCabinet.scale.set(1.76, 0.66, 0.88);
+        baseCabinet.position.set(-0.18, 0.37, 0);
+        group.add(baseCabinet);
+
+        const conveyorRail = new THREE.Mesh(unitBoxGeo, brightMat);
+        conveyorRail.scale.set(2.26, 0.10, 0.24);
+        conveyorRail.position.set(0.06, 0.75, 0.24);
+        group.add(conveyorRail);
+
+        const conveyorBelt = new THREE.Mesh(unitBoxGeo, conveyorGreenMat);
+        conveyorBelt.scale.set(2.24, 0.03, 0.18);
+        conveyorBelt.position.set(0.06, 0.81, 0.24);
+        group.add(conveyorBelt);
+
+        // Piringan starwheel putih di tengah konveyor
+        const starwheelDisk = new THREE.Mesh(cylGeo, sejongWhiteMat);
+        starwheelDisk.scale.set(0.64, 0.08, 0.64);
+        starwheelDisk.position.set(-0.08, 0.84, 0.06);
+        group.add(starwheelDisk);
+
+        const centerPedestal = new THREE.Mesh(cylGeo, brightMat);
+        centerPedestal.scale.set(0.24, 0.72, 0.24);
+        centerPedestal.position.set(-0.08, 0.42, 0.06);
+        group.add(centerPedestal);
+
+        // Bowl feeder tutup botol (cap feeder) silinder + corong kerucut di kiri
+        const bowlSupport = new THREE.Mesh(cylGeo, bodyMat);
+        bowlSupport.scale.set(0.26, 0.46, 0.26);
+        bowlSupport.position.set(-0.62, 0.94, -0.06);
+        group.add(bowlSupport);
+
+        const capFeederCyl = new THREE.Mesh(cylGeo, brightMat);
+        capFeederCyl.scale.set(0.56, 0.42, 0.56);
+        capFeederCyl.position.set(-0.62, 1.38, -0.06);
+        group.add(capFeederCyl);
+
+        const capFeederCone = new THREE.Mesh(coneBowlGeo, brightMat);
+        capFeederCone.scale.set(0.72, 0.22, 0.72);
+        capFeederCone.position.set(-0.62, 1.70, -0.06);
+        group.add(capFeederCone);
+
+        // Saluran turun tutup (cap chute) miring ke kepala capping
+        const capChute = new THREE.Mesh(unitBoxGeo, brightMat);
+        capChute.rotation.z = -0.68;
+        capChute.scale.set(0.10, 0.68, 0.08);
+        capChute.position.set(-0.34, 1.24, 0.08);
+        group.add(capChute);
+
+        // Kepala spindel capping / crimping vertikal di tengah dengan handwheel atas
+        const cappingHeadBox = new THREE.Mesh(unitBoxGeo, bodyMat);
+        cappingHeadBox.scale.set(0.32, 0.36, 0.32);
+        cappingHeadBox.position.set(-0.04, 1.36, 0.04);
+        group.add(cappingHeadBox);
+
+        const cappingSpindle = new THREE.Mesh(cylGeo, brightMat);
+        cappingSpindle.scale.set(0.16, 0.34, 0.16);
+        cappingSpindle.position.set(-0.04, 1.04, 0.04);
+        group.add(cappingSpindle);
+
+        const topAdjustShaft = new THREE.Mesh(cylGeo, brightMat);
+        topAdjustShaft.scale.set(0.08, 0.26, 0.08);
+        topAdjustShaft.position.set(-0.04, 1.66, 0.04);
+        group.add(topAdjustShaft);
+
+        const topHandWheel = new THREE.Mesh(cylGeo, darkScreenMat);
+        topHandWheel.scale.set(0.22, 0.04, 0.22);
+        topHandWheel.position.set(-0.04, 1.80, 0.04);
+        group.add(topHandWheel);
+
+        // Rangka lemari kaca tertutup penuh & header bertuliskan MACHINE CVC
+        [[-1.02, -0.40], [0.66, -0.40], [-1.02, 0.40], [0.66, 0.40]].forEach(function (cp) {
+          const post = new THREE.Mesh(unitBoxGeo, bodyMat);
+          post.scale.set(0.08, 1.26, 0.08);
+          post.position.set(cp[0], 1.33, cp[1]);
+          group.add(post);
+        });
+
+        const topHeader = new THREE.Mesh(unitBoxGeo, brightMat);
+        topHeader.scale.set(1.76, 0.20, 0.88);
+        topHeader.position.set(-0.18, 1.98, 0);
+        group.add(topHeader);
+
+        const cvcHeaderTag = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+        cvcHeaderTag.scale.set(0.56, 0.09, 0.03);
+        cvcHeaderTag.position.set(-0.42, 1.98, 0.445);
+        group.add(cvcHeaderTag);
+
+        const cvcBlueBadge = new THREE.Mesh(unitBoxGeo, accentBlue);
+        cvcBlueBadge.scale.set(0.26, 0.07, 0.03);
+        cvcBlueBadge.position.set(-0.78, 0.64, 0.445);
+        group.add(cvcBlueBadge);
+
+        const glassEnclosure = new THREE.Mesh(unitBoxGeo, clearGlassMat);
+        glassEnclosure.scale.set(1.70, 1.18, 0.82);
+        glassEnclosure.position.set(-0.18, 1.32, 0);
+        group.add(glassEnclosure);
+
+        // Dua pegangan pintu kaca vertikal putih-hitam di depan
+        [-0.36, -0.14].forEach(function (hx) {
+          const doorHandle = new THREE.Mesh(unitBoxGeo, sejongWhiteMat);
+          doorHandle.scale.set(0.045, 0.46, 0.045);
+          doorHandle.position.set(hx, 1.16, 0.44);
+          group.add(doorHandle);
+        });
+
+        // Menara panel kontrol kanan (HMI layar sentuh + main switch merah-kuning + tombol)
+        const rightTower = new THREE.Mesh(unitBoxGeo, bodyMat);
+        rightTower.scale.set(0.46, 1.98, 0.88);
+        rightTower.position.set(0.93, 1.03, 0);
+        group.add(rightTower);
+
+        const mainSwitchBase = new THREE.Mesh(unitBoxGeo, yellowHazardMat);
+        mainSwitchBase.scale.set(0.14, 0.14, 0.03);
+        mainSwitchBase.position.set(0.96, 1.84, 0.445);
+        group.add(mainSwitchBase);
+
+        const mainSwitchKnob = new THREE.Mesh(cylGeo, redWheelMat);
+        mainSwitchKnob.rotation.x = Math.PI / 2;
+        mainSwitchKnob.scale.set(0.09, 0.04, 0.09);
+        mainSwitchKnob.position.set(0.96, 1.84, 0.465);
+        group.add(mainSwitchKnob);
+
+        const hmiBezel = new THREE.Mesh(unitBoxGeo, darkScreenMat);
+        hmiBezel.scale.set(0.30, 0.26, 0.04);
+        hmiBezel.position.set(0.93, 1.54, 0.445);
+        group.add(hmiBezel);
+
+        const hmiScreen = new THREE.Mesh(unitBoxGeo, screenGlowMat);
+        hmiScreen.scale.set(0.22, 0.18, 0.045);
+        hmiScreen.position.set(0.93, 1.54, 0.45);
+        group.add(hmiScreen);
+
+        [[0.86, 1.28, conveyorGreenMat], [0.98, 1.28, conveyorGreenMat], [0.86, 1.16, darkScreenMat], [0.98, 1.16, redWheelMat]].forEach(function (bp) {
+          const btn = new THREE.Mesh(cylGeo, bp[2]);
+          btn.rotation.x = Math.PI / 2;
+          btn.scale.set(0.045, 0.03, 0.045);
+          btn.position.set(bp[0], bp[1], 0.455);
+          group.add(btn);
+        });
+
+        if (isSelected) group.scale.set(1.08, 1.08, 1.08);
+        return group;
+      }
+
       function createCompactMachineMesh(modelType, qualMeta, isSelected, isHovered) {
+        if (modelType === 'bottling_cvc' || modelType === 'bottling') {
+          return createBottlingCVCMesh(qualMeta, isSelected, isHovered);
+        }
+        if (modelType === 'crimping_cvc' || modelType === 'crampping_cvc' || modelType === 'capping_cvc') {
+          return createCrimpingCVCMesh(qualMeta, isSelected, isHovered);
+        }
+        if (modelType === 'zanchetta') {
+          return createZanchettaMesh(qualMeta, isSelected, isHovered);
+        }
+        if (modelType === 'kunglong_old' || modelType === 'kunglong_lama') {
+          return createKunglongOldMesh(qualMeta, isSelected, isHovered);
+        }
         if (modelType === 'hanningfield' || modelType === 'ayak') {
           return createHanningfieldMesh(qualMeta, isSelected, isHovered);
         }
@@ -5566,6 +6130,10 @@
                   '<option value="siebler_10row">Siebler 10 Row B (Multi-Row + Konveyor)</option>' +
                   '<option value="hsb">Mesin HSB (Kabinet Kaca + Bowl + Konveyor Hijau)</option>' +
                   '<option value="kunglong">Mesin Kunglong / Stripack 350 (Kaca Lengkung + Hopper Kotak)</option>' +
+                  '<option value="kunglong_old">Mesin Kunglong Versi Lama (Feeder Piringan + Panel Biru)</option>' +
+                  '<option value="bottling_cvc">Bottling CVC (Hopper + Turntable + Dual Nozzle)</option>' +
+                  '<option value="crimping_cvc">Crampping / Capping CVC (Kabinet Kaca + Bowl Feeder + HMI)</option>' +
+                  '<option value="zanchetta">Mesin Zanchetta (High-Shear Granulator + Pipa Samping)</option>' +
                   '<option value="haiwang">Stripping Haiwang (Bowl + Foil Reels)</option>' +
                   '<option value="jcmco_2">Cetak Tablet JCMCO 2 Station</option>' +
                   '<option value="jcmco_1">Cetak Tablet JCMCO 1 Station</option>' +
@@ -5636,6 +6204,10 @@
                     '<option value="siebler_10row"' + (targetMach.modelType === 'siebler_10row' ? ' selected' : '') + '>Siebler 10 Row B (Multi-Row + Konveyor)</option>' +
                     '<option value="hsb"' + (targetMach.modelType === 'hsb' ? ' selected' : '') + '>Mesin HSB (Kabinet Kaca + Bowl + Konveyor Hijau)</option>' +
                     '<option value="kunglong"' + (targetMach.modelType === 'kunglong' || targetMach.modelType === 'stripack' ? ' selected' : '') + '>Mesin Kunglong / Stripack 350 (Kaca Lengkung + Hopper Kotak)</option>' +
+                    '<option value="kunglong_old"' + (targetMach.modelType === 'kunglong_old' || targetMach.modelType === 'kunglong_lama' ? ' selected' : '') + '>Mesin Kunglong Versi Lama (Feeder Piringan + Panel Biru)</option>' +
+                    '<option value="bottling_cvc"' + (targetMach.modelType === 'bottling_cvc' || targetMach.modelType === 'bottling' ? ' selected' : '') + '>Bottling CVC (Hopper + Turntable + Dual Nozzle)</option>' +
+                    '<option value="crimping_cvc"' + (targetMach.modelType === 'crimping_cvc' || targetMach.modelType === 'crampping_cvc' || targetMach.modelType === 'capping_cvc' ? ' selected' : '') + '>Crampping / Capping CVC (Kabinet Kaca + Bowl Feeder + HMI)</option>' +
+                    '<option value="zanchetta"' + (targetMach.modelType === 'zanchetta' ? ' selected' : '') + '>Mesin Zanchetta (High-Shear Granulator + Pipa Samping)</option>' +
                     '<option value="haiwang"' + (targetMach.modelType === 'haiwang' || targetMach.modelType === 'stripping' ? ' selected' : '') + '>Stripping Haiwang (Bowl + Foil Reels)</option>' +
                     '<option value="jcmco_2"' + (targetMach.modelType === 'jcmco_2' ? ' selected' : '') + '>Cetak Tablet JCMCO 2 Station</option>' +
                     '<option value="jcmco_1"' + (targetMach.modelType === 'jcmco_1' ? ' selected' : '') + '>Cetak Tablet JCMCO 1 Station</option>' +
@@ -6247,31 +6819,6 @@
         showToast('Denah & posisi database diperbarui (98 entri).');
       });
 
-      document.getElementById('btn-export-csv').addEventListener('click', function () {
-        const headers = [
-          'No Ruangan', 'Nama Ruangan', 'Tanggal Dilakukan PQ', 'Sarana Penunjang HVAC', 'Dokumen PQ HVAC',
-          'Partikel 0.5 μm / m³', 'Partikel 5.0 μm / m³',
-          'No Dokumen IQ Purified Water', 'Tanggal IQ Purified Water', 'No Dokumen OQ Purified Water', 'Tanggal OQ Purified Water', 'No Dokumen PQ Purified Water', 'Tanggal PQ Purified Water',
-          'No Dokumen IQ Compressed Air', 'Tanggal IQ Compressed Air', 'No Dokumen OQ Compressed Air', 'Tanggal OQ Compressed Air', 'No Dokumen PQ Compressed Air', 'Tanggal PQ Compressed Air'
-        ];
-        const rows = state.rooms.filter(function (r) { return !r.hideLabel && !r.targetRoomId; }).map(function (r) {
-          return [
-            r.id, r.name, r.execDate, r.hvac, r.pqDoc, r.p05, r.p50,
-            r.pwIqDoc, r.pwIqDate, r.pwOqDoc, r.pwOqDate, r.pwPqDoc, r.pwPqDate,
-            r.caIqDoc, r.caIqDate, r.caOqDoc, r.caOqDate, r.caPqDoc, r.caPqDate
-          ].map(function (v) {
-            return '"' + String(v || '').replace(/"/g, '""') + '"';
-          }).join(',');
-        });
-        const csvContent = '\uFEFF' + [headers.join(',')].concat(rows).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'Database_Penunjang_Pembuatan_Dokumen_TS.csv';
-        link.click();
-        showToast('File CSV Database Penunjang Pembuatan Dokumen TS berhasil diunduh.');
-      });
-
       window.addEventListener('resize', function () {
         if (!container.clientWidth || !container.clientHeight) return;
         camera.aspect = container.clientWidth / container.clientHeight;
@@ -6309,3 +6856,4 @@
   </script>
 </body>
 </html>
+```
